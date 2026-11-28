@@ -203,8 +203,8 @@ def process_transactions(lines):
 
 def find_item(items, name):
     """Return the matching HealthcareSupply object from items, or None if not found."""
-    # TODO: implement
-    pass
+    key = name.strip().lower()
+    return items.get(key)
 
 
 def export_to_json(items, filepath="inventory.json"):
