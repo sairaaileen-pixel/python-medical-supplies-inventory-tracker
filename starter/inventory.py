@@ -18,7 +18,7 @@ CATEGORY_THRESHOLDS = {
     "Equipment": 10,
 }
 
-class HealthcareSupply :
+class HealthcareSupply:
 
     """Represents a medical supply item, its current stock, and its category."""
     
@@ -118,7 +118,7 @@ def validate_line(line):
         try:
             quantity = int(parts[2].strip())
         except ValueError:
-            print(f"SKIPPED - quantity is not whole number: {line}")
+            print(f"SKIPPED - quantity is not a whole number: {line}")
             return None
         if quantity <= 0:
             print(f"SKIPPED - ADD quantity must be positive: {line}")
@@ -139,7 +139,9 @@ def validate_line(line):
         except ValueError:
             print(f"SKIPPED - quantity is not a whole number: {line}")
             return None
-        return ("REMOVE", name, quantity)
+        if quantity <= 0:
+            print(f"SKIPPED - quantity must be positive: {line}")
+            return None
     
      # SEARCH command
     if command == "SEARCH":
@@ -153,7 +155,7 @@ def validate_line(line):
     
 
 def process_transactions(lines):
-    """Apply valid transaction lines to an inventory dictionary and return it."""
+    """Apply every valid line to the inventory and return a dict."""
     # TODO: implement. Loop over the lines, apply each valid one to your
     # collection of items, and print a specific message for each line
     # you skip. Return the collection at the end. The full inventory
@@ -162,12 +164,45 @@ def process_transactions(lines):
 
     items = {}
     for line in lines:
-        parsed =
+        parsed = validate_line(line)
+        if parsed is None:
+            continue
 
+        command = parsed[0]
+        if command == "ADD":
+            _, name, quantity, category = parsed
+            existing = find_item(items, name)
+            if existing is not None:
+                existing.quantity += quantity
+            else:
+                items[name.strip().lower()] = HealthcareSupply(name, quantity, category)
+
+        elif command == "REMOVE":
+            _, name, quantity = parsed
+            existing = find_item(items, name)
+            if existing is None:
+                print(f"SKIPPED - item was never added: {line}")
+                continue
+            if quantity > existing.quantity:
+                print(f"SKIPPED - requested {quantity} {existing.name}, "
+                    f"only {existing.quantity} available: {line}")
+
+                continue
+            existing.quantity -= quantity
+
+        elif command == "SEARCH":
+            _, name = parsed
+            existing = find_item(items, name)
+            if existing is not None:
+                print(f"SEARCH - {existing.stock_status_message()}")
+            else:
+                print(f"SEARCH - '{name}' not found")
+
+    return items
 
 
 def find_item(items, name):
-    """TODO: write your own docstring."""
+    """Return the matching HealthcareSupply object from items, or None if not found."""
     # TODO: implement
     pass
 
