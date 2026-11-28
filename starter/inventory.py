@@ -142,6 +142,7 @@ def validate_line(line):
         if quantity <= 0:
             print(f"SKIPPED - quantity must be positive: {line}")
             return None
+        return ("REMOVE", name, quantity)
     
      # SEARCH command
     if command == "SEARCH":
@@ -210,8 +211,22 @@ def find_item(items, name):
 def export_to_json(items, filepath="inventory.json"):
     """TODO: write your own docstring. json.dump can't write your objects
     directly, so turn each one into a dict first."""
+
+    """Serialize inventory items to a formatted JSON file at filepath."""
+
     # TODO: implement
-    pass
+    serialized_items = [
+        {
+            "name" : item.name,
+            "quantity": item.quantity,
+            "category": item.category,
+
+        }
+        for item in items.values()
+    ] 
+
+    with open(filepath, "w", encoding="utf-8") as f:
+        json.dump(serialized_items, f, indent=2)
 
 
 def print_summary(items):
