@@ -1,0 +1,132 @@
+[
+  {
+    "name": "Nitrile Exam Gloves (M)",
+    "quantity": 60,
+    "category": "PPE"
+  },
+  {
+    "name": "Nitrile Exam Gloves (L)",
+    "quantity": 58,
+    "category": "PPE"
+  },
+  {
+    "name": "Surgical Face Masks",
+    "quantity": 63,
+    "category": "PPE"
+  },
+  {
+    "name": "Gauze Pads 4x4",
+    "quantity": 42,
+    "category": "Wound Care"
+  },
+  {
+    "name": "Adhesive Bandages",
+    "quantity": 47,
+    "category": "Wound Care"
+  },
+  {
+    "name": "Alcohol Prep Pads",
+    "quantity": 78,
+    "category": "Wound Care"
+  },
+  {
+    "name": "Disposable Syringes 3mL",
+    "quantity": 68,
+    "category": "Equipment"
+  },
+  {
+    "name": "Saline Solution 500mL",
+    "quantity": 72,
+    "category": "Medication"
+  },
+  {
+    "name": "Digital Thermometers",
+    "quantity": 123,
+    "category": "Equipment"
+  },
+  {
+    "name": "Blood Pressure Cuffs",
+    "quantity": 0,
+    "category": "Equipment"
+  },
+  {
+    "name": "Cotton Balls",
+    "quantity": 88,
+    "category": "Wound Care"
+  },
+  {
+    "name": "Medical Tape",
+    "quantity": 65,
+    "category": "Wound Care"
+  },
+  {
+    "name": "Tongue Depressors",
+    "quantity": 94,
+    "category": "Equipment"
+  },
+  {
+    "name": "Hand Sanitizer 8oz",
+    "quantity": 90,
+    "category": "PPE"
+  },
+  {
+    "name": "Disposable Gowns",
+    "quantity": 98,
+    "category": "PPE"
+  },
+  {
+    "name": "Sharps Containers",
+    "quantity": 114,
+    "category": "Equipment"
+  },
+  {
+    "name": "Elastic Bandages",
+    "quantity": 1,
+    "category": "Wound Care"
+  },
+  {
+    "name": "Ibuprofen 200mg",
+    "quantity": 29,
+    "category": "Medication"
+  },
+  {
+    "name": "Acetaminophen 500mg",
+    "quantity": 45,
+    "category": "Medication"
+  },
+  {
+    "name": "Antiseptic Wipes",
+    "quantity": 48,
+    "category": "Wound Care"
+  },
+  {
+    "name": "Urine Test Strips",
+    "quantity": 81,
+    "category": "Equipment"
+  },
+  {
+    "name": "Pulse Oximeters",
+    "quantity": 44,
+    "category": "Equipment"
+  },
+  {
+    "name": "Face Shields",
+    "quantity": 59,
+    "category": "PPE"
+  },
+  {
+    "name": "Cotton Swabs",
+    "quantity": 17,
+    "category": "Wound Care"
+  },
+  {
+    "name": "Compression Stockings",
+    "quantity": 86,
+    "category": "Wound Care"
+  },
+  {
+    "name": "Latex-Free Tourniquets",
+    "quantity": 59,
+    "category": "Equipment"
+  }
+]
