@@ -1,118 +1,63 @@
 # Programming Fundamentals Project: Inventory Tracker
 
-**Replace this README before submitting your final project with:**
+# Medical Supply Inventory Tracker
 
-- **Title and one-line summary:** what you built and for whom.
-- **Business scenario:** your stakeholder, their problem, and why it
-  matters.
-- **What it does:** what your script does with the transaction file.
-- **Findings:** what your real run showed, such as how many lines were
-  skipped and why, and which items are low on stock.
-- **Key decisions:** your class attributes and why, your main assumption,
-  and your search approach with its Big-O.
-- **How to run it:** the exact command.
-- **Reflection:** 2-3 bullets on what you learned and what you'd improve,
-  linking to `analysis/REFLECTION.md`.
+This is a Python command-line tool that helps a community health clinic keep track of supply counts, catch bad log lines, and spot what is running low.
 
-Write it for an employer who has never seen this assignment.
+## Business Scenario
 
----
+Priya is the supply coordinator at a community health clinic. She needs to know what is running low in each category, because running out of gloves or gauze mid-appointment is a real problem. She also needs wrong log lines reported, not quietly applied to the counts. 
 
-## Setup
+## What It Does
 
-### 1. Start in a new folder
+- Reads each `ADD`, `REMOVE`, and `SEARCH` line and checks the command, field count, and quantity.
 
-Work in a folder that is **not** inside an existing git repo. Check with:
+- Cleans up lowercase commands and extra spaces around item names, and skips bad lines with a printed reason.
 
-```bash
-git status
-```
+- Prints the full inventory summary, lists items strictly below their category threshold, and saves `inventory.json`.
 
-You want to see `fatal: not a git repository`. If you see a branch name
-instead, `cd` somewhere else first, such as a new `marcy-projects` folder.
+## Findings
 
-### 2. Use the template, not Fork
+From running on the 430-line log:
 
-On this repo's GitHub page, click **"Use this template" → "Create a new
-repository."** Don't click **Fork**: a fork stays linked to Marcy's repo,
-and this project is yours. Name it something like `inventory-tracker` and
-keep it **public**.
+- **23 lines skipped**, each with a printed reason:
 
-### 3. Clone your new repo
+  - 12 removals asking for more stock than was on hand
+  - 3 quantities that weren't whole numbers
+  - 2 blank lines
+  - 2 removals for items that were never added
+  - 4 more, one each: a misspelled command, extra fields, a `REMOVE` missing a quantity, and a `SEARCH` missing a name
+- **26 items tracked.** `Face Shields` ended at 59.
+- **2 items low on stock:** `Blood Pressure Cuffs` (0 on hand, limit 10) and `Elastic Bandages` (1 on hand, limit 15).
 
-From **your** new repo's page (not the template), copy the HTTPS URL from
-the green **Code** button:
+- **What stands out:** 10 of the 12 oversized removals came from just two items, `Elastic Bandages` and `Acetaminophen`. Those two may have missing restocks in the log and are worth double-checking on the shelf.
 
-```bash
-git clone <the URL you copied>
-cd <your-repo-name>
-```
+## Key Decisions
 
-### 4. Check `.gitignore`
+- **Class (`HealthcareSupply`):** Holds `name` (for looking up items), `quantity` (how much is on hand), and `category` (because Priya tracks low stock by category). I kept it to those three attributes since the log doesn't include other fields and she didn't ask for more.
 
-Your repo already has a `.gitignore`. Confirm it has these lines, or create
-the file with them if it's missing:
+- **Low-stock thresholds:** An item counts as low when its quantity is below its category limit: `PPE` at 20, `Wound Care` at 15, `Medication` at 15, `Equipment` at 10, and 10 for anything else. Normal removals in the log mostly fall between 1 and 10 units (aside from a clear 9999 typo), so each limit gives a buffer for typical use.
 
-```
-.DS_Store
-.vscode/
-__pycache__/
-*.pyc
-.venv/
-venv/
-```
+- **Oversized removals:** Skipped and printed rather than dropped to zero, so a bad line never changes a count behind Priya's back.
 
-- `.DS_Store`: Mac folder files that have nothing to do with your project.
-- `.vscode/`: your personal VS Code settings.
-- `__pycache__/` and `*.pyc`: files Python generates when it runs your
-  code.
-- `.venv/` and `venv/`: a Python virtual environment, if you make one to
-  install pandas for Above & Beyond.
+- **Lookups:** Items live in a `dict` keyed by `name.strip().lower()`, and `find_item` calls `items.get(key)`. That gives O(1) average lookup time, keeping runs fast even as the log gets bigger.
 
-Don't ignore `inventory.json`. It's your script's output, and it's part of
-your project.
+- **Known limits:** Category lookups are case-sensitive, passing a new category for an item that already exists is ignored without a warning, and extra spaces inside a name create a separate entry.
 
-### 5. Put your name on the LICENSE
+## How to Run It
 
-`LICENSE` is the MIT License, which lets others reuse your code with
-credit. Open it and replace `[YOUR NAME]` with your name, then commit:
+From the top folder of the repo:
 
 ```bash
-git add LICENSE
-git commit -m "add my name to LICENSE"
+python3 analysis/inventory.py
 ```
 
-## The project
+It prints the summary and writes `inventory.json` in the same folder.
 
-- Pick your stakeholder in `PROJECT_OVERVIEW.md` **and delete the other 3 data
-  files in `data/`**.
-- Open `CHECKLIST_RUBRIC.md`. The MVP checklist at the top is the
-  minimum to pass (it's also in the LMS), then Above & Beyond, then a
-  day-by-day plan, and the rubric at the bottom.
-- Write your code in `starter/inventory.py` and your reflection in
-  `starter/REFLECTION.md`.
-- Run your script from the repo's **top folder**, not from inside
-  `starter/`, or Python won't find `data/`:
+## Reflection
 
-  ```bash
-  python3 starter/inventory.py
-  ```
+- A variable only exists where it is created. My `NameError` in `export_to_json` taught me that.
 
-- Commit as you go, not all at the end.
+- Testing extra lines beyond the real log found gaps that the real run never showed.
 
-## Before you submit
-
-Your final repo is for employers, not for school. Before your final push:
-
-- **Delete `CHECKLIST_RUBRIC.md` and `PROJECT_OVERVIEW.md`.** They're school-facing and stay in the LMS.
-- **Delete every Instructions (delete before your final push) block and
-  every `_TODO_` in `starter/REFLECTION.md`.** Keep the headings and your
-  answers.
-- **Rename the `starter` folder to `analysis`:**
-
-  ```bash
-  git mv starter analysis
-  ```
-
-  Then run it with `python3 analysis/inventory.py`.
-- Replace this README with your own, using the sections at the top.
+- Next I would normalize category case, collapse spaces inside names, and warn when an existing item gets a different category. Full write-up: [analysis/REFLECTION.md](analysis/REFLECTION.md).
