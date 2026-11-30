@@ -22,25 +22,16 @@ class HealthcareSupply:
 
     """Represents a medical supply item, its current stock, and its category."""
     
-    #TODO: rename this class to something that fits your scenario, and
-    #write a real docstring. What does one of these represent? At minimum
-    #you'll need a name and a quantity. Add what your stakeholder asked
-    #for, not more and not less.
-
 
     def __init__(self, name, quantity, category):
         """Store name, quantity, and category for a supply item."""
-        # TODO: add your own parameters (self, plus each attribute you're
-        # tracking) and store each one as self.whatever = whatever.
-
+       
         self.name = name
         self.quantity = quantity
         self.category = category
 
-# TODO: return True or False. Your stakeholder didn't say what
-        # "low" means, so decide, and write down the assumption in
-        # REFLECTION.md's "Assumptions" section.
-        
+
+
     def is_low_stock(self):
        """Return True when item quantity is below its category threshold."""    
        limit = CATEGORY_THRESHOLDS.get(self.category, 10)
@@ -65,25 +56,9 @@ def read_batch_file(filepath):
                lines.append(line) 
     return lines
 
-    #Read the batch file at `filepath` and return a list of its lines
-    #(strings), unchanged. Deciding whether a line is usable happens in
-    #validate_line(), not here. Use this docstring as the model for the
-    #ones you write below: 
-    # TODO: implement
-    
-
 
 def validate_line(line):
-    """TODO: write your own docstring. What makes an ADD, REMOVE, or
-    SEARCH line valid? What do you return for a valid line, and what for
-    an invalid one?"""
-
     """Return a parsed tuple for valid ADD, REMOVE, or SEARCH lines, or print a skip reason and return None."""
-    # TODO: implement. One choice worth making on purpose: a quantity can
-    # be present but not a number ("five"). Wrap int(quantity) in a
-    # try/except ValueError. That asks Python "did this work?" instead
-    # of trying to predict every way it could fail.
-    
 
     if not line or not line.strip():
         print("SKIPPED - blank line")
@@ -145,12 +120,7 @@ def validate_line(line):
 
 def process_transactions(lines):
     """Apply every valid line to the inventory and return a dict."""
-    # TODO: implement. Loop over the lines, apply each valid one to your
-    # collection of items, and print a specific message for each line
-    # you skip. Return the collection at the end. The full inventory
-    # printout is print_summary's job, not this function's.
     
-
     items = {}
     for line in lines:
         parsed = validate_line(line)
@@ -197,12 +167,8 @@ def find_item(items, name):
 
 
 def export_to_json(items, filepath="inventory.json"):
-    """TODO: write your own docstring. json.dump can't write your objects
-    directly, so turn each one into a dict first."""
-
     """Serialize inventory items to a formatted JSON file at filepath."""
 
-    # TODO: implement
     serialized_items = [
         {
             "name" : item.name,
@@ -218,10 +184,7 @@ def export_to_json(items, filepath="inventory.json"):
 
 
 def print_summary(items):
-    """TODO: write your own docstring."""
     """Print every item, then a separate low-stock list grouped by category."""
-    # TODO: implement. This one only prints, so it doesn't need to return
-    # anything.
     print("\n--- Inventory Summary ---")
     if not items:
         print("No items in inventory.")
@@ -238,7 +201,6 @@ def print_summary(items):
         for item in low_stock_items:
             print(f"- {item.stock_status_message()}")
 
-# TODO: point this at the data file for the scenario you chose.
 lines = read_batch_file("data/healthcare_transactions.txt")
 items = process_transactions(lines)
 print_summary(items)
