@@ -56,21 +56,9 @@ class HealthcareSupply:
             )
         return f"{self.quantity} {self.name} available"
         
-# Testing print delete when finished
-          
-a = HealthcareSupply("Face Shields", 5, "PPE")
-b = HealthcareSupply("Pulse Oximeters", 30, "Equipment")
-print(a.is_low_stock())
-print(b.is_low_stock())
-
-test_low = HealthcareSupply("Gloves", 5, "PPE")
-test_ok = HealthcareSupply("Stethoscope", 20, "Equipment")
-print(test_low.stock_status_message())
-print(test_ok.stock_status_message())
-
 
 def read_batch_file(filepath):
-    """Read the batch file and return its lines unchanged"""
+    """Reads the batch file and returns a list of lines."""
     lines = []
     with open(filepath, "r", encoding="utf-8") as f:
        for line in f.read().splitlines():
@@ -231,10 +219,24 @@ def export_to_json(items, filepath="inventory.json"):
 
 def print_summary(items):
     """TODO: write your own docstring."""
+    """Print every item, then a separate low-stock list grouped by category."""
     # TODO: implement. This one only prints, so it doesn't need to return
     # anything.
-    pass
+    print("\n--- Inventory Summary ---")
+    if not items:
+        print("No items in inventory.")
+        return
 
+    for item in items.values():
+        print(f"- {item.name} ({item.category}): {item.quantity}")
+
+    low_stock_items = [item for item in items.values() if item.is_low_stock()]
+    print("\n--- Low Stock Alert ---")
+    if not low_stock_items:
+        print("No low-stock items.")
+    else:
+        for item in low_stock_items:
+            print(f"- {item.stock_status_message()}")
 
 # TODO: point this at the data file for the scenario you chose.
 lines = read_batch_file("data/healthcare_transactions.txt")
