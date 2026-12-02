@@ -166,6 +166,13 @@ def find_item(items, name):
     key = name.strip().lower()
     return items.get(key)
 
+def find_item_linear(items, name):
+    """Return the matching HealthcareSupply item by scanning all values (O(n))."""
+    target = name.strip().lower()
+    for item in items.values():
+        if item.name.strip().lower() == target:
+            return item
+    return None
 
 def export_to_json(items, filepath="inventory.json"):
     """Serialize inventory items to a formatted JSON file at filepath."""

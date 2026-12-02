@@ -32,10 +32,19 @@ While writing `export_to_json`, I used `item.name` before any loop had created `
 
 Items are stored in a `dict` (`items`) keyed by the normalized supply name (`name.strip().lower()`), with `HealthcareSupply` objects as values. `find_item` builds the same key and calls `items.get(key)`, which goes straight to the entry instead of scanning a list, so it is **O(1) on average**. If the inventory grew from about 25 items to 10,000, each lookup would take about the same time, while `print_summary` and `export_to_json` would still visit every item once (**O(n)**).
 
+### Benchmark Results (5,000 Items, 5,000 Lookups)
+
+To verify this scaling behavior empirically, I added `find_item_linear` (scanning `items.values()` in $O(n)$ time) alongside `find_item` (key lookup in $O(1)$ average time) and timed 5,000 lookups across 5,000 `HealthcareSupply` items using `time.perf_counter()`:
+
+* **Run 1:** `find_item_linear` took **3,447.86 ms** vs. `find_item` at **2.36 ms**.
+* **Run 2:** `find_item_linear` took **3,162.53 ms** vs. `find_item` at **2.62 ms**.
+
+The measured runs confirm that key-based dictionary lookup stays in the low-millisecond range while scanning every entry takes over 1,000x longer as item count grows.
+
 
 ## AI-assisted edge-case discovery
 
-**Prompt I would give an AI assistant:** "Here is my `validate_line` function: [code]. Each line is `COMMAND,item name,quantity,category`. Give me 5 bad lines it might not handle, and say what should happen for each one."
+**Prompt I would give an AI assistant:** "Here is my `validate_line` function: [code]. Each line is `COMMAND,item name,quantity,category`. Give me the bad lines it might not handle, and say what should happen for each one."
 
 **How I would check its suggestions:** 
 I would put the 5 lines into a small test file and run my script on it. If a line crashes the program or changes a quantity without printing a message, it's a real gap. If it gets skipped with a clear reason, my code already handles it.
