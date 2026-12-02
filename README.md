@@ -49,7 +49,7 @@ From running on the 430-line log:
 From the top folder of the repo:
 
 ```bash
- python3 starter/Analysis.py
+ python3 python3 analysis/inventory.py
 ```
 
 It prints the summary and writes `inventory.json` in the same folder.

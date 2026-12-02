@@ -38,8 +38,15 @@ class HealthcareSupply:
                 f"(threshold: {limit})"
             )
         return f"{self.quantity} {self.name} available"
-        
+    
+    def remove_stock(self, amount):
+        """"Remove stock if enough is available, returning True or False."""
+        if amount > self.quantity:
+            return False
+        self.quantity -= amount
+        return True    
 
+        
 def read_batch_file(filepath):
     """Reads the batch file and returns a list of lines."""
     lines = []
@@ -134,13 +141,12 @@ def process_transactions(lines):
             if existing is None:
                 print(f"SKIPPED - item was never added: {line}")
                 continue
-            if quantity > existing.quantity:
-                print(f"SKIPPED - requested {quantity} {existing.name}, "
-                    f"only {existing.quantity} available: {line}")
 
-                continue
-            existing.quantity -= quantity
-
+            if not existing.remove_stock(quantity):
+               print(f"SKIPPED - requested {quantity} {existing.name}, "
+                     f"only {existing.quantity} available: {line}")
+               continue  
+                 
         elif command == "SEARCH":
             _, name = parsed
             existing = find_item(items, name)
