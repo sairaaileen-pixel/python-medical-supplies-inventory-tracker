@@ -1,4 +1,4 @@
-# Programming Fundamentals Project: Inventory Tracker
+
 
 # Medical Supply Inventory Tracker
 

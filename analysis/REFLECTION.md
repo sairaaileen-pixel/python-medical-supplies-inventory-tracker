@@ -1,20 +1,6 @@
 # Written Reflection
 
-> **Instructions (delete before your final push):** this file has six
-> required sections. Fill each one in based on what you actually built,
-> not a generic textbook answer. Every block like this one, starting with
-> **Instructions (delete before your final push)**, is guidance from us.
-> **Delete each one, and every `_TODO_`, once you've written your
-> answer.** Keep the `##` headings and your own writing.
-
 ## Assumptions (Question, Assumption, Risk)
-
-> **Instructions (delete before your final push):** list at least 2
-> things your stakeholder didn't say that your code still had to decide,
-> such as what counts as "low stock." For each one, fill in:
-> **Question:** what wasn't specified? **Assumption:** what did you
-> decide? **Risk:** what goes wrong if the assumption is wrong, and how
-> would you check it?
 
 1. Assumption 1
    - **Question:** How many units left in stock count as "low stock" for each supply category?
@@ -25,13 +11,7 @@
    - **Assumption:** Skip the line and print a warning so stock never goes below zero.
    - **Risk:** If the log happened because an earlier ADD was missed or miscounted, skipping the REMOVE could hide a real stock drop or leave the count slightly high.
 
-## The 3+ edge cases you found and handled
-
-> **Instructions (delete before your final push):** for each one, give
-> the exact line from your data file, what was wrong with it, and what
-> your code does about it. Say whether it skips the line or fixes it. See
-> `data/SOURCE.md` for the full list of edge-case types. You need at
-> least 3 different types.
+## The 3+ edge cases you found and handled.
 
 1. **Lowercase command (`add,Surgical Face Masks,5,PPE`):** The command is lowercase `"add"` instead of `"ADD"`. **Fixes the line** using `.upper()` on the command token so it processes as a normal `ADD` transaction for 5 Surgical Face Masks under `PPE`.
 
@@ -45,35 +25,13 @@
 
 ## Function scope
 
-> **Instructions (delete before your final push):** in your own words,
-> why doesn't a variable created inside one of your functions change a
-> variable with the same name somewhere else in the script? What would
-> break if every variable were visible everywhere?
-
 While writing `export_to_json`, I used `item.name` before any loop had created `item`, and Python raised `NameError: name 'item' is not defined`. A variable only exists in the scope where it is created. In the same way, `items = {}` inside `process_transactions` is separate from `items` at the bottom of my script, and the data only gets out through `return items`. If every variable were visible everywhere, any function could overwrite `items` or `quantity` mid-run and cause bugs that are hard to trace.
 
 ## Search complexity: linear scan vs. dict lookup
 
-> **Instructions (delete before your final push):** which data structure
-> holds your items (a list, a dict keyed by name, or something else)? How
-> does `find_item` look an item up by name? Label your `find_item`'s time
-> complexity: O(n) for a linear scan, or O(1) on average for a dict
-> lookup. Then explain, using your own code, what happens to
-> `find_item`'s runtime if the inventory grows from about 25 items to
-> 10,000.
 
 Items are stored in a `dict` (`items`) keyed by the normalized supply name (`name.strip().lower()`), with `HealthcareSupply` objects as values. `find_item` builds the same key and calls `items.get(key)`, which goes straight to the entry instead of scanning a list, so it is **O(1) on average**. If the inventory grew from about 25 items to 10,000, each lookup would take about the same time, while `print_summary` and `export_to_json` would still visit every item once (**O(n)**).
 
-
-## AI-assisted edge-case discovery
-
-> **Instructions (delete before your final push):** your data file has
-> more edge cases than the 3 you need, and real business data has
-> problems nobody planted on purpose. In 1-2 sentences each: what prompt
-> would you give an AI assistant to help you think of more kinds of bad
-> or unexpected input than you found by hand? How would you check its
-> suggestions before trusting them? Name a specific check, not "I'd be
-> careful."
 
 ## AI-assisted edge-case discovery
 
@@ -83,23 +41,6 @@ Items are stored in a `dict` (`items`) keyed by the normalized supply name (`nam
 I would put the 5 lines into a small test file and run my script on it. If a line crashes the program or changes a quantity without printing a message, it's a real gap. If it gets skipped with a clear reason, my code already handles it.
 
 ## One real AI prompt, checked
-
-> **Instructions (delete before your final push):** paste one prompt you
-> actually used with an AI during this sprint, word for word, in the box
-> below. Then fill in the four lines under it:
->
-> - **Technique:** which technique(s) it uses (Task / Context / Evidence /
->   Output, one-shot, XML tags, plan mode, tests and edge cases), and
->   where each one shows up in the prompt.
-> - **What came back:** the AI's answer, trimmed but not reworded.
-> - **How I checked it:** one concrete check you ran yourself: a case you
->   worked by hand, a test you wrote, or re-running your code on your
->   data file.
-> - **What the check showed:** was the answer right, partly right, or
->   wrong? What did you keep, change or throw out?
->
-> Didn't use AI? Write the prompt you would have used, label it "not
-> sent", and run the same check on your own code instead.
 
 ```text
 Here is my `validate_line` function: [if not line or not line.strip():
