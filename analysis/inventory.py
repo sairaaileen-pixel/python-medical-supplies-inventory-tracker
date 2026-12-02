@@ -17,30 +17,33 @@ class HealthcareSupply:
 
     def __init__(self, name, quantity, category):
         """Store name, quantity, and category for a supply item."""
-       
         self.name = name
         self.quantity = quantity
         self.category = category
 
-
+    def limit(self):
+        """Return the low-stock threshold for this item's category."""
+        return CATEGORY_THRESHOLDS.get(self.category, 10)        
 
     def is_low_stock(self):
-       """Return True when item quantity is below its category threshold."""    
-       limit = CATEGORY_THRESHOLDS.get(self.category, 10)
-       return self.quantity < limit
+        """Return True when item quantity is below its category threshold."""    
+        return self.quantity < self.limit()
+
+    def shortfall(self):
+        """Return how many units are needed to reach the threshold, or 0."""
+        return max(0, self.limit() - self.quantity)
 
     def stock_status_message(self):
         """Return a readable stock alert or availability message for this item."""
-        limit = CATEGORY_THRESHOLDS.get(self.category, 10)
         if self.is_low_stock():
             return (
                 f"Low stock: only {self.quantity} {self.name} available "
-                f"(threshold: {limit})"
+                f"(threshold: {self.limit()})"
             )
         return f"{self.quantity} {self.name} available"
     
     def remove_stock(self, amount):
-        """"Remove stock if enough is available, returning True or False."""
+        """Remove stock if enough is available, returning True or False."""
         if amount > self.quantity:
             return False
         self.quantity -= amount
@@ -52,7 +55,7 @@ def read_batch_file(filepath):
     lines = []
     with open(filepath, "r", encoding="utf-8") as f:
        for line in f.read().splitlines():
-               lines.append(line) 
+           lines.append(line) 
     return lines
 
 
@@ -66,7 +69,7 @@ def validate_line(line):
     parts = line.split(",")
     command = parts[0].strip().upper()
 
-    # ADD command
+    # ADD command.
 
     if command == "ADD":
         if len(parts) != 4:
@@ -87,7 +90,7 @@ def validate_line(line):
             return None
         return ("ADD", name, quantity, category)
 
-    # REMOVE commad
+    # REMOVE command.
     if command == "REMOVE":
         if len(parts) != 3:
             print(f"SKIPPED - REMOVE requires 3 fields: {line}")
@@ -106,7 +109,7 @@ def validate_line(line):
             return None
         return ("REMOVE", name, quantity)
     
-     # SEARCH command
+     # SEARCH command.
     if command == "SEARCH":
         if len(parts) != 2 or not parts[1].strip():
             print(f"SKIPPED - SEARCH requires a supply name: {line}")
@@ -146,7 +149,7 @@ def process_transactions(lines):
                print(f"SKIPPED - requested {quantity} {existing.name}, "
                      f"only {existing.quantity} available: {line}")
                continue  
-                 
+
         elif command == "SEARCH":
             _, name = parsed
             existing = find_item(items, name)
@@ -182,7 +185,7 @@ def export_to_json(items, filepath="inventory.json"):
 
 
 def print_summary(items):
-    """Print every item, then a separate low-stock list grouped by category."""
+    """Print every item, then separate low-stock and out-of-stock lists."""
     print("\n--- Inventory Summary ---")
     if not items:
         print("No items in inventory.")
@@ -190,16 +193,25 @@ def print_summary(items):
 
     for item in items.values():
         print(f"- {item.name} ({item.category}): {item.quantity}")
+    out_of_stock = [item for item in items.values() if item.quantity == 0]
+    low_stock_items = [item for item in items.values()
+                       if item.is_low_stock() and item.quantity > 0]
 
-    low_stock_items = [item for item in items.values() if item.is_low_stock()]
+    print("\n--- Out of Stock Alert ---")
+    if not out_of_stock:
+        print("No items are out of stock.")
+    else:
+        for item in out_of_stock:
+            print(f"- 0 {item.name} ({item.category})")
+
     print("\n--- Low Stock Alert ---")
     if not low_stock_items:
         print("No low-stock items.")
     else:
         for item in low_stock_items:
-            print(f"- {item.stock_status_message()}")
-
-lines = read_batch_file("data/healthcare_transactions.txt")
-items = process_transactions(lines)
-print_summary(items)
-export_to_json(items)
+            print(f"- {item.stock_status_message()} ")
+if __name__ == "__main__":
+    lines = read_batch_file("data/healthcare_transactions.txt")
+    items = process_transactions(lines)
+    print_summary(items)
+    export_to_json(items)
