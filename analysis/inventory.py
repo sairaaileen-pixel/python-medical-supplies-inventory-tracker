@@ -4,10 +4,10 @@
 import json
 
 CATEGORY_THRESHOLDS = {
-    "PPE": 20,
-    "Wound Care": 15,
-    "Medication": 15,
-    "Equipment": 10,
+    "PPE": 25,
+    "Wound Care": 30,
+    "Medication": 25,
+    "Equipment": 20,
 }
 
 class HealthcareSupply:
