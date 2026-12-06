@@ -4,7 +4,7 @@
 
 1. Assumption 1
    - **Question:** How many units left in stock count as "low stock" for each supply category?
-   - **Assumption:** Stock is low when quantity is below the category limit (PPE: less than 20, Wound Care: less than 15, Medication: less than 15, Equipment: less than 10).
+   - **Assumption:** Stock is low when quantity is below the category limit (PPE: less than 25, Wound Care: less than 30, Medication: less than 25, Equipment: less than 20).
    - **Risk:** If a supply is used fast during busy clinic days, waiting until those numbers could leave too little time to restock—or set the bar too high and cause constant false alarms.
 2. Assumption 2
    - **Question:** What should happen if a REMOVE line asks to take out more units than are currently on hand?
@@ -30,11 +30,11 @@ While writing `export_to_json`, I used `item.name` before any loop had created `
 ## Search complexity: linear scan vs. dict lookup
 
 
-Items are stored in a `dict` (`items`) keyed by the normalized supply name (`name.strip().lower()`), with `HealthcareSupply` objects as values. `find_item` builds the same key and calls `items.get(key)`, which goes straight to the entry instead of scanning a list, so it is **O(1) on average**. If the inventory grew from about 25 items to 10,000, each lookup would take about the same time, while `print_summary` and `export_to_json` would still visit every item once (**O(n)**).
+Items are stored in a `dict` (`items`) keyed by the normalized supply name (`name.strip().lower()`), with `Supplies` objects as values. `find_item` builds the same key and calls `items.get(key)`, which goes straight to the entry instead of scanning a list, so it is **O(1) on average**. If the inventory grew from about 25 items to 10,000, each lookup would take about the same time, while `print_summary` and `export_to_json` would still visit every item once (**O(n)**).
 
 ### Benchmark Results (5,000 Items, 5,000 Lookups)
 
-To verify this scaling behavior empirically, I added `find_item_linear` (scanning `items.values()` in $O(n)$ time) alongside `find_item` (key lookup in $O(1)$ average time) and timed 5,000 lookups across 5,000 `HealthcareSupply` items using `time.perf_counter()`:
+To verify this scaling behavior empirically, I added `find_item_linear` (scanning `items.values()` in $O(n)$ time) alongside `find_item` (key lookup in $O(1)$ average time) and timed 5,000 lookups across 5,000 `Supplies` items using `time.perf_counter()`:
 
 * **Run 1:** `find_item_linear` took **3,447.86 ms** vs. `find_item` at **2.36 ms**.
 * **Run 2:** `find_item_linear` took **3,162.53 ms** vs. `find_item` at **2.62 ms**.

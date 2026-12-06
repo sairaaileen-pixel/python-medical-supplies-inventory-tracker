@@ -10,7 +10,7 @@ CATEGORY_THRESHOLDS = {
     "Equipment": 20,
 }
 
-class HealthcareSupply:
+class Supplies:
 
     """Represents a medical supply item, its current stock, and its category."""
     
@@ -35,12 +35,17 @@ class HealthcareSupply:
 
     def stock_status_message(self):
         """Return a readable stock alert or availability message for this item."""
+        if self.quantity == 0:
+            return (
+                f"Out of stock: 0 {self.name} ({self.category}) available "
+                f"(threshold: {self.limit()})"  
+            )    
         if self.is_low_stock():
             return (
-                f"Low stock: only {self.quantity} {self.name} available "
-                f"(threshold: {self.limit()})"
+                f"Low stock: only {self.quantity} {self.name} ({self.category}) "
+                f"available (threshold: {self.limit()})"
             )
-        return f"{self.quantity} {self.name} available"
+        return f"{self.quantity} {self.name} ({self.category}) available"
     
     def remove_stock(self, amount):
         """Remove stock if enough is available, returning True or False."""
@@ -136,7 +141,7 @@ def process_transactions(lines):
             if existing is not None:
                 existing.quantity += quantity
             else:
-                items[name.strip().lower()] = HealthcareSupply(name, quantity, category)
+                items[name.strip().lower()] = Supplies(name, quantity, category)
 
         elif command == "REMOVE":
             _, name, quantity = parsed
@@ -162,7 +167,7 @@ def process_transactions(lines):
 
 
 def find_item(items, name):
-    """Return the matching HealthcareSupply object from items, or None if not found."""
+    """Return the matching Supplies item by scanning all values (O(n))."""
     key = name.strip().lower()
     return items.get(key)
 
@@ -200,23 +205,27 @@ def print_summary(items):
 
     for item in items.values():
         print(f"- {item.name} ({item.category}): {item.quantity}")
+
     out_of_stock = [item for item in items.values() if item.quantity == 0]
-    low_stock_items = [item for item in items.values()
-                       if item.is_low_stock() and item.quantity > 0]
+    low_stock_items = [
+        item for item in items.values()
+        if item.is_low_stock() and item.quantity > 0
+    ]
 
     print("\n--- Out of Stock Alert ---")
     if not out_of_stock:
         print("No items are out of stock.")
     else:
         for item in out_of_stock:
-            print(f"- 0 {item.name} ({item.category})")
+            print(f"- {item.stock_status_message()}")
 
     print("\n--- Low Stock Alert ---")
     if not low_stock_items:
         print("No low-stock items.")
     else:
         for item in low_stock_items:
-            print(f"- {item.stock_status_message()} ")
+            print(f"- {item.stock_status_message()}")
+            
 if __name__ == "__main__":
     lines = read_batch_file("data/healthcare_transactions.txt")
     items = process_transactions(lines)
